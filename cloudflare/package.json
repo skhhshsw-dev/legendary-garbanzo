@@ -1,0 +1,11 @@
+{
+  "name": "solutions-c2-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test:crypto": "node test_crypto_parity.mjs"
+  }
+}

@@ -1,0 +1,23 @@
+name = "solutions-c2"
+main = "worker.js"
+compatibility_date = "2026-04-01"
+
+[[kv_namespaces]]
+binding = "SLTN_KV"
+id = "921a454b8716424bbd4f1d09650fc922"
+
+[vars]
+DISCORD_APP_ID = "1578998886263947296"
+DISCORD_PUBLIC_KEY = "892ae87ca1e9d54a94d4fa0c965e695d8b1260e2985eff65551f396ed3ed6815"
+DISCORD_CHANNEL_ID = "1580076157410344960"
+UPDATES_BASE_URL = "https://raw.githubusercontent.com/skhhshsw-dev/legendary-garbanzo/main"
+
+# Set secrets locally via export_cf_secrets.ps1 (never commit secret values here):
+#   ADMIN_PASSWORD        - Dashboard login password
+#   SESSION_SECRET        - Random HMAC key for dashboard auth cookies
+#   SLTN_ADMIN_SECRET_HEX - 56-byte hex from robrun/build/admin_secret.dat
+#   SLTN_ECDSA_JWK        - P-256 private key JWK JSON from robrun/build/update_sign.dat
+#   DISCORD_WEBHOOK       - Discord webhook URL for #logs alerts
+#   DISCORD_BOT_TOKEN     - Bot token (for slash command registration & channel posts)
+#   DISCORD_ADMIN_IDS     - Optional comma-separated Discord User IDs allowed to run C2 admin commands
+#   GITHUB_TOKEN          - Read-only GitHub Contents PAT for private UPDATES_BASE_URL repo

@@ -1,0 +1,49 @@
+# ---- secrets: never leave this machine ----
+build/admin_secret.dat
+build/discord_config.dat
+build/discord_webhook.txt
+build/gh_token.txt
+build/server_pass.txt
+build/server.txt
+build/host_cache.txt
+build/update_sign.dat
+build/CoreRR.cfg
+build/keys.txt
+internal/gh_token.inc
+internal/update_pubkey.inc
+internal/discord_hook.inc
+*.pem
+*.pfx
+*_token.txt
+GHtoken.txt
+
+# ---- build output ----
+build/*
+!build/version.rc
+!build/start.bat
+!build/host.manifest
+!build/loader_assets.rc
+*.obj
+*.exe
+*.dll
+*.sys
+*.pak
+*.res
+*.pdb
+*.ilk
+*.lib
+*.exp
+*.log
+
+# ---- game dumps and bytecode ----
+dump/
+build/dumps/
+*.dummy
+
+# ---- archives and local state ----
+*.zip
+cloudflare/node_modules/
+cloudflare/.wrangler/
+build/gh_updates/
+.vs/
+__pycache__/
