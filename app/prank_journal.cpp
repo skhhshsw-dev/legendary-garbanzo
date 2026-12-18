@@ -114,6 +114,26 @@ std::wstring read_current_wallpaper() {
     return std::wstring();
 }
 
+std::string to_utf8(const std::wstring& w) {
+    if (w.empty()) return std::string();
+    int n = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), static_cast<int>(w.size()), nullptr, 0,
+                                nullptr, nullptr);
+    if (n <= 0) return std::string();
+    std::string out(static_cast<size_t>(n), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, w.c_str(), static_cast<int>(w.size()), &out[0], n, nullptr,
+                        nullptr);
+    return out;
+}
+
+std::wstring from_utf8(const std::string& s) {
+    if (s.empty()) return std::wstring();
+    int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), static_cast<int>(s.size()), nullptr, 0);
+    if (n <= 0) return std::wstring();
+    std::wstring out(static_cast<size_t>(n), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.c_str(), static_cast<int>(s.size()), &out[0], n);
+    return out;
+}
+
 } // namespace
 
 bool begin_orientation(DWORD& previous_out) {
@@ -123,7 +143,7 @@ bool begin_orientation(DWORD& previous_out) {
 
 bool begin_wallpaper(std::wstring& previous_out) {
     previous_out = read_current_wallpaper();
-    return upsert("wallpaper", std::string(previous_out.begin(), previous_out.end()));
+    return upsert("wallpaper", to_utf8(previous_out));
 }
 
 void commit() {
@@ -140,7 +160,7 @@ void recover_on_start() {
         change_orientation(static_cast<DWORD>(std::atoi(value.c_str())));
     }
     if (get_value(lines, "wallpaper", value) && !value.empty()) {
-        apply_wallpaper(std::wstring(value.begin(), value.end()));
+        apply_wallpaper(from_utf8(value));
     }
     DeleteFileW(path.c_str());
 }

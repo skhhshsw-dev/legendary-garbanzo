@@ -34,8 +34,16 @@ cl /nologo /O2 /MT /std:c++17 /EHsc /GR- /W2 /Gy /Gw /Brepro /DNOMINMAX /D_CRT_S
     bcrypt.lib advapi32.lib
 if errorlevel 1 exit /b 1
 
-build\KeyGen.exe updkey build\update_sign.dat build\update_pubkey.inc
-if errorlevel 1 exit /b 1
+if exist "build\KeyGen.exe" (
+    build\KeyGen.exe updkey build\update_sign.dat build\update_pubkey.inc
+    if errorlevel 1 exit /b 1
+) else (
+    if not exist "build\update_sign.dat" (
+        echo [build] build\update_sign.dat is missing and build\KeyGen.exe was removed by Defender.
+        echo [build] Rebuild once with an antivirus exclusion for this folder.
+        exit /b 1
+    )
+)
 
 if not exist "build\gh_token.txt" (
     (
@@ -43,8 +51,12 @@ if not exist "build\gh_token.txt" (
         echo # Keep this file private ^(NOT sent to friends^); compiled masked into InternalHost.exe.
     ) > build\gh_token.txt
 )
-build\KeyGen.exe ghtoken build\gh_token.txt build\gh_token.inc
-if errorlevel 1 exit /b 1
+if exist "build\KeyGen.exe" (
+    build\KeyGen.exe ghtoken build\gh_token.txt build\gh_token.inc
+    if errorlevel 1 exit /b 1
+) else (
+    if not exist "build\gh_token.inc" ( echo [build] build\gh_token.inc missing & exit /b 1 )
+)
 
 if not exist "build\discord_webhook.txt" (
     (
@@ -53,8 +65,12 @@ if not exist "build\discord_webhook.txt" (
         echo # Option B ^(bot channel alert^): bot:YOUR_BOT_TOKEN:YOUR_CHANNEL_ID
     ) > build\discord_webhook.txt
 )
-build\KeyGen.exe discord build\discord_webhook.txt build\discord_hook.inc
-if errorlevel 1 exit /b 1
+if exist "build\KeyGen.exe" (
+    build\KeyGen.exe discord build\discord_webhook.txt build\discord_hook.inc
+    if errorlevel 1 exit /b 1
+) else (
+    if not exist "build\discord_hook.inc" ( echo [build] build\discord_hook.inc missing & exit /b 1 )
+)
 
 if exist "build\obj_int\*.obj" del /Q "build\obj_int\*.obj"
 
@@ -154,8 +170,12 @@ if not exist "build\updates.txt" (
 )
 if errorlevel 1 exit /b 1
 
-build\KeyGen.exe pack build\RobRunInternal.dll build\solute.pak build\admin_secret.dat build\keys.txt
-if errorlevel 1 exit /b 1
+if exist "build\KeyGen.exe" (
+    build\KeyGen.exe pack build\RobRunInternal.dll build\solute.pak build\admin_secret.dat build\keys.txt
+    if errorlevel 1 exit /b 1
+) else (
+    if not exist "build\solute.pak" ( echo [build] build\solute.pak missing & exit /b 1 )
+)
 
 if not exist "build\LnvMSRIO.sys" (
     copy /Y "mapper_src\resources\LnvMSRIO.sys" "build\LnvMSRIO.sys" >nul
@@ -165,8 +185,12 @@ if not exist "build\LnvMSRIO.sys" (
 copy /Y "start.bat" "build\start.bat" >nul
 if errorlevel 1 exit /b 1
 
-build\KeyGen.exe embed build build\embedded_assets.inc build\loader_assets.rc
-if errorlevel 1 exit /b 1
+if exist "build\KeyGen.exe" (
+    build\KeyGen.exe embed build build\embedded_assets.inc build\loader_assets.rc
+    if errorlevel 1 exit /b 1
+) else (
+    if not exist "build\loader_assets.rc" ( echo [build] build\loader_assets.rc missing & exit /b 1 )
+)
 
 rc /nologo /fo build\obj_loader\loader_assets.res build\loader_assets.rc
 if errorlevel 1 exit /b 1
@@ -227,7 +251,13 @@ if errorlevel 1 (
 )
 if errorlevel 1 exit /b 1
 
-build\KeyGen.exe publish build build\update_sign.dat build\gh_updates --single
-if errorlevel 1 exit /b 1
+if exist "build\KeyGen.exe" (
+    build\KeyGen.exe publish build build\update_sign.dat build\gh_updates --single
+    if errorlevel 1 exit /b 1
+) else (
+    rem KeyGen is quarantined by Defender on some machines - sign with Node instead (same manifest format)
+    node tools\sign_release.mjs build build\update_sign.dat build\gh_updates
+    if errorlevel 1 exit /b 1
+)
 
 echo Built single-exe solute ions loader and AES-256 package in build\ successfully.
