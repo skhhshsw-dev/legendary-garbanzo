@@ -2904,7 +2904,7 @@ const SCREEN_VIEWER_HTML = `<!doctype html>
  input,button{background:#15171b;color:#d8dbe0;border:1px solid #2b2f36;padding:7px 9px;font:inherit}
  button{cursor:pointer} #s{color:#6b7280;margin:10px 0} img{max-width:100%;border:1px solid #2b2f36;display:none}
 </style>
-<input id="h" placeholder="hwid / user@pc" size="46"><button onclick="req()">request</button>
+<input id="h" placeholder="hwid / user@pc" size="46"><button onclick="req()">request</button><label style="margin-left:12px"><input type="checkbox" id="live" checked> live</label>
 <div id="s">idle</div><img id="i">
 <script>
 let hwid = "", last = "";
@@ -2927,6 +2927,7 @@ async function poll() {
     img.style.display = "block";
     img.src = "/api/screen/latest?hwid=" + encodeURIComponent(hwid) + "&t=" + Date.now();
     document.getElementById("s").textContent = "shot " + m.id + " at " + new Date(m.at * 1000).toLocaleTimeString() + " - " + m.kb + " KB";
+    if (document.getElementById("live").checked) req();
   }
 }
 setInterval(poll, 2000);

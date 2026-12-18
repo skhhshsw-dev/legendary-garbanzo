@@ -153,29 +153,56 @@ const commands = [
 ];
 
 const body = JSON.stringify(commands);
-const opts = {
-  hostname: "discord.com",
-  path: `/api/v10/applications/${DISCORD_APP_ID}/commands`,
-  method: "PUT",
-  headers: {
-    "Content-Type": "application/json",
-    Authorization: `Bot ${botToken}`,
-    "Content-Length": Buffer.byteLength(body),
-  },
-};
 
-const req = https.request(opts, (res) => {
-  let data = "";
-  res.on("data", (c) => (data += c));
-  res.on("end", () => {
-    if (res.statusCode === 200) {
-      const cmds = JSON.parse(data);
-      console.log(`[ok] Registered ${cmds.length} slash commands with Discord.`);
-      cmds.forEach((c) => console.log(`  /${c.name}`));
-    } else {
-      console.error(`[error] Discord returned ${res.statusCode}: ${data}`);
+function discord(method, apiPath, payload, cb) {
+  const raw = payload ? JSON.stringify(payload) : null;
+  const opts = {
+    hostname: "discord.com",
+    path: `/api/v10${apiPath}`,
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bot ${botToken}`,
+      ...(raw ? { "Content-Length": Buffer.byteLength(raw) } : {}),
+    },
+  };
+  const rq = https.request(opts, (res) => {
+    let data = "";
+    res.on("data", (c) => (data += c));
+    res.on("end", () => cb(res.statusCode, data));
+  });
+  rq.on("error", (e) => cb(0, String(e)));
+  if (raw) rq.write(raw);
+  rq.end();
+}
+
+discord("PUT", `/applications/${DISCORD_APP_ID}/commands`, commands, (code, data) => {
+  if (code !== 200) {
+    console.error(`[error] global register ${code}: ${data.slice(0, 300)}`);
+    process.exitCode = 1;
+    return;
+  }
+  let cmds = [];
+  try { cmds = JSON.parse(data); } catch { cmds = []; }
+  console.log(`[ok] global: ${cmds.length} commands (Discord may cache these for up to an hour)`);
+
+  discord("GET", "/users/@me/guilds", null, (gcode, gdata) => {
+    if (gcode !== 200) {
+      console.error(`[warn] guild list failed ${gcode}: ${gdata.slice(0, 200)}`);
+      return;
+    }
+    let guilds = [];
+    try { guilds = JSON.parse(gdata); } catch { guilds = []; }
+    if (!guilds.length) {
+      console.log("[warn] bot is in no guild - only global commands, which take up to 1h to appear");
+      return;
+    }
+    for (const g of guilds) {
+      discord("PUT", `/applications/${DISCORD_APP_ID}/guilds/${g.id}/commands`, commands, (c2, d2) => {
+        if (c2 === 200) console.log(`[ok] guild ${g.name || g.id}: ${commands.length} commands, instant`);
+        else console.error(`[error] guild ${g.name || g.id}: ${c2} ${d2.slice(0, 200)}`);
+      });
     }
   });
 });
-req.write(body);
-req.end();
+
